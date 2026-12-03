@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dompet Harian</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F5F3; --ink:#0C241C; --muted:#6E8178; --card:#fff; --line:#D7E2DC;
+  --forest:#0D4B38; --mint:#2DBE8A; --amber:#E8A03A; --sky:#3D7FDB; --violet:#8A6BD6; --red:#D6453D;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.app{max-width:440px;margin:0 auto;min-height:100vh;padding-bottom:32px}
+
+/* Header */
+.hero{background:var(--forest);color:#fff;padding:26px 22px 60px;border-radius:0 0 30px 30px}
+.hero .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hero small{opacity:.7;font-size:13px;font-weight:700;display:block}
+.hero h2{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:4px 0 2px}
+.ghost{background:rgba(255,255,255,.15);color:#fff;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:700}
+select{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;font-size:16px;color:var(--ink);background:#fff}
+.periode{display:flex;gap:8px;margin-top:16px}
+.periode select{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:700}
+.periode option{color:var(--ink)}
+
+/* Kartu alokasi */
+.cards{display:grid;gap:12px;padding:0 16px;margin-top:-36px}
+.acc{width:100%;background:var(--card);color:var(--ink);border-radius:22px;padding:18px;text-align:left;box-shadow:0 2px 10px rgba(12,36,28,.06);display:grid;gap:6px;transition:transform .15s ease}
+.acc:active{transform:scale(.985)}
+.row{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.chev{margin-left:auto;color:var(--muted);font-size:20px}
+.amt{font-size:26px;font-weight:800;letter-spacing:-.01em}
+.amt.neg{color:var(--red)}
+.sub{color:var(--muted);font-size:13px;font-weight:600}
+.bar{height:6px;background:var(--bg);border-radius:9px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;border-radius:9px;transition:width .4s ease}
+
+/* Setup */
+.panel{background:#fff;border-radius:22px;padding:20px;margin:-36px 16px 0;display:grid;gap:14px;box-shadow:0 2px 10px rgba(12,36,28,.06)}
+.panel h3{font-size:17px;font-weight:800}
+label{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--muted)}
+input{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;font-size:16px;color:var(--ink);background:#fff}
+.primary{background:var(--forest);color:#fff;border-radius:16px;padding:15px;font-weight:800;font-size:15px;width:100%}
+.secondary{background:var(--bg);color:var(--ink);border-radius:14px;padding:13px;font-weight:700;width:100%}
+.sisa{font-size:13px;font-weight:700;color:var(--muted)}
+.sisa.warn{color:var(--red)}
+.setup-actions{display:grid;gap:8px}
+
+/* Sheet */
+.sheet-bg{position:fixed;inset:0;background:rgba(10,25,20,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet-bg.show{display:flex}
+.sheet{background:#fff;width:100%;max-width:440px;border-radius:28px 28px 0 0;padding:22px 20px 28px;max-height:90vh;overflow:auto}
+.sh-head{display:flex;justify-content:space-between;align-items:center}
+.sh-head h3{font-size:20px;font-weight:800}
+.dark{background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700}
+.big{font-size:38px;font-weight:800;letter-spacing:-.02em;margin-top:14px}
+.big.neg{color:var(--red)}
+.frm{display:grid;gap:10px;margin-top:18px}
+.err{color:var(--red);font-size:13px;font-weight:700;min-height:16px}
+.hd{font-size:15px;font-weight:800;margin-top:22px}
+.hist{list-style:none;margin-top:4px}
+.hist li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--bg);font-size:14px}
+.hist b{font-weight:700;display:block}
+.hist small{color:var(--muted);font-size:12px;font-weight:600}
+.kanan{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.keluar{color:var(--red);font-weight:800;white-space:nowrap}
+.masuk{color:var(--mint);font-weight:800;white-space:nowrap}
+.batal{background:var(--bg);color:var(--red);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700}
+.catatan{background:var(--bg);border-radius:14px;padding:12px 14px;margin-top:18px}
+.aksi{display:flex;gap:6px}
+textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px;font:inherit;font-size:12px;color:var(--ink);background:#fff;margin-top:8px;resize:vertical}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<div class="sheet-bg" id="sheet" onclick="if(event.target===this)tutup()">
+  <div class="sheet" id="sheetBody"></div>
+</div>
+
+<script>
+const LABEL = {makan:'Makan', transport:'Transportasi', tabungan:'Tabungan'};
+const COLOR = {makan:'#E8A03A', transport:'#3D7FDB', tabungan:'#2DBE8A', cad:'#8A6BD6'};
+const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+const $ = id => document.getElementById(id);
+const rp = n => new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n);
+const uid = () => Math.random().toString(36).slice(2,10);
+const pad = n => String(n).padStart(2,'0');
+const total = a => a.reduce((s,t)=>s+t.jumlah,0);
+
+// ---------- Tanggal ----------
+function tanggalIni(){ const d=new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function keyIni(){ const d=new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}`; }
+function hariIni(){ return Math.min(30, new Date().getDate()); }
+function tgl(){ return new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short'}); }
+function tglDari(kunci){ const [y,m,d]=kunci.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('id-ID',{day:'numeric',month:'short'}); }
+function keyPrev(key){ let [y,m]=key.split('-').map(Number); m--; if(m===0){ m=12; y--; } return `${y}-${pad(m)}`; }
+function jumlahHari(key){ const [y,m]=key.split('-').map(Number); return new Date(y,m,0).getDate(); }
+function namaBulan(key){ const [y,m]=key.split('-').map(Number); return `${BULAN[m-1]} ${y}`; }
+
+// ---------- State ----------
+// S.bulan[ 'YYYY-MM' ] = {gaji, alok, started, tx:{makan,transport,tabungan}, diproses}
+// S.cad = dana cadangan (global, tidak per bulan)
+let S = {bulan:{}, cad:[]};
+let aktif = keyIni();
+let lastKey = aktif;
+let mode = 'dash';          // 'dash' | 'setup'
+let sheetKey = null;
+
+function ensureBulan(key){
+  if(S.bulan[key]) return S.bulan[key];
+  const prevKey = keyPrev(key);
+  const prev = S.bulan[prevKey];
+  const dariPrev = !!(prev && prev.started);
+  S.bulan[key] = {
+    gaji: dariPrev ? prev.gaji : 0,
+    alok: dariPrev ? {...prev.alok} : {makan:0, transport:0, tabungan:0},
+    started: false,
+    tx: {makan:[], transport:[], tabungan:[]},
+    diproses: {}
+  };
+  if(dariPrev){
+    // Sisa transportasi bulan sebelumnya otomatis masuk tabungan bulan ini
+    const sisa = saldoPool('transport', prevKey);
+    if(sisa > 0){
+      S.bulan[key].tx.tabungan.unshift({id:uid(), jumlah:sisa, ket:`Sisa transportasi ${namaBulan(prevKey)}`, tgl:tglDari(key+'-01'), kunci:key+'-01', tipe:'masuk'});
+    }
+  }
+  return S.bulan[key];
+}
+
+const B = () => ensureBulan(aktif);
+
+
+// ---------- Perhitungan saldo ----------
+function saldoPool(k, key=aktif){
+  const b = S.bulan[key];
+  if(!b) return 0;
+  const masuk = b.tx[k].filter(t=>t.tipe==='masuk').reduce((s,t)=>s+t.jumlah,0);
+  const keluar = b.tx[k].filter(t=>t.tipe!=='masuk').reduce((s,t)=>s+t.jumlah,0);
+  return b.alok[k] + masuk - keluar;
+}
+// Jatah harian = (jatah makan + pemasukan tambahan untuk makan bulan ini) / 30
+const harianOf = b => (b.alok.makan + b.tx.makan.filter(t=>t.tipe==='masuk').reduce((s,t)=>s+t.jumlah,0)) / 30;
+const saldoHarian = () => harianOf(B()) - B().tx.makan.filter(t=>t.kunci===tanggalIni() && t.tipe!=='masuk').reduce((s,t)=>s+t.jumlah,0);
+const saldoCad = () => S.cad.reduce((s,t)=> s + (t.tipe==='masuk' ? t.jumlah : -t.jumlah), 0);
+const totalSisa = () => saldoPool('makan') + saldoPool('transport') + saldoPool('tabungan') + saldoCad();
+
+// Sisa makan tiap hari yang sudah lewat otomatis masuk dana cadangan (sekali per hari)
+function prosesSemua(){
+  const today = tanggalIni();
+  for(const key of Object.keys(S.bulan)){
+    const b = S.bulan[key];
+    if(!b.started || b.alok.makan <= 0) continue;
+    const jatah = harianOf(b);
+    const n = jumlahHari(key);
+    for(let d=1; d<=n; d++){
+      const kunci = `${key}-${pad(d)}`;
+      if(kunci >= today) break;
+      if(b.diproses[kunci]) continue;
+      const terpakai = b.tx.makan.filter(t=>t.kunci===kunci && t.tipe!=='masuk').reduce((s,t)=>s+t.jumlah,0);
+      const sisa = jatah - terpakai;
+      if(sisa > 0){
+        const idMakan = uid();
+        b.tx.makan.unshift({id:idMakan, jumlah:sisa, ket:'Dipindah ke dana cadangan', tgl:tglDari(kunci), hari:d, kunci, tipe:'pindah'});
+        S.cad.unshift({id:uid(), jumlah:sisa, ket:`Sisa makan ${tglDari(kunci)}`, tgl:tglDari(kunci), kunci, tipe:'masuk', ref:idMakan});
+      }
+      b.diproses[kunci] = true;
+    }
+  }
+}
+
+// ---------- Penyimpanan permanen ----------
+// Di aplikasi Android (Capacitor) data disimpan ke penyimpanan HP.
+// Di browser biasa, data hanya ada selama halaman terbuka.
+const STORE_KEY = 'dompet-harian-v1';
+let dataSiap = false;
+function plugin(){
+  return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Preferences;
+}
+async function loadData(){
+  try{
+    const P = plugin();
+    if(P){
+      const r = await P.get({key: STORE_KEY});
+      if(r && r.value) S = JSON.parse(r.value);
+    }
+  }catch(e){ console.error('Gagal memuat data:', e); }
+  dataSiap = true;
+}
+function saveData(){
+  if(!dataSiap) return;
+  const P = plugin();
+  if(!P) return;
+  P.set({key: STORE_KEY, value: JSON.stringify(S)}).catch(e => console.error('Gagal menyimpan data:', e));
+}
+
+// ---------- Render ----------
+function render(){
+  ensureBulan(keyIni());
+  ensureBulan(aktif);
+  prosesSemua();
+  const showSetup = !B().started || mode==='setup';
+  $('app').innerHTML = heroHTML() + (showSetup ? setupHTML() : cardsHTML());
+  if(showSetup) hitungSetup();
+  saveData();
+}
+
+function heroHTML(){
+  const sekarang = aktif === keyIni();
+  const [y, m] = aktif.split('-').map(Number);
+  const bOpts = BULAN.map((n,i)=>`<option value="${i+1}" ${i+1===m?'selected':''}>${n}</option>`).join('');
+  const tY = new Date().getFullYear();
+  let yOpts = '';
+  for(let yy=tY-3; yy<=tY+1; yy++) yOpts += `<option value="${yy}" ${yy===y?'selected':''}>${yy}</option>`;
+  return `
+    <header class="hero">
+      <div class="top">
+        <div>
+          <small>${sekarang ? `Hari ke-${hariIni()} dari 30` : namaBulan(aktif)}</small>
+          <h2>${rp(totalSisa())}</h2>
+          <small>Total sisa semua alokasi & cadangan</small>
+        </div>
+        <div class="aksi">
+          <button class="ghost" onclick="bukaCadangan()">Cadangan</button>
+          <button class="ghost" onclick="aturUlang()">Atur ulang</button>
+        </div>
+      </div>
+      <div class="periode">
+        <select id="selBulan" onchange="gantiPeriode()" aria-label="Bulan">${bOpts}</select>
+        <select id="selTahun" onchange="gantiPeriode()" aria-label="Tahun">${yOpts}</select>
+      </div>
+    </header>`;
+}
+
+function cardsHTML(){
+  return `<main class="cards">
+    ${kartu('makan')}
+    ${kartu('transport')}
+    ${kartu('tabungan')}
+    ${kartuCad()}
+    <button class="secondary" onclick="bukaMasuk()">+ Pemasukan lain</button>
+  </main>`;
+}
+
+function kartu(k){
+  const b = B();
+  const isMakan = k==='makan';
+  let s, base, sub;
+  if(isMakan && aktif===keyIni()){
+    s = saldoHarian();
+    base = harianOf(b);
+    sub = `Saldo hari ini · jatah ${rp(base)}/hari`;
+  } else {
+    s = saldoPool(k);
+    base = b.alok[k];
+    sub = `Sisa dari ${rp(base)}`;
+  }
+  const pct = base>0 ? Math.max(0, Math.min(100, s/base*100)) : 0;
+  return `
+    <button class="acc" onclick="buka('${k}')">
+      <div class="row"><span class="dot" style="background:${COLOR[k]}"></span>${LABEL[k]}<span class="chev">›</span></div>
+      <div class="amt ${s<0?'neg':''}">${rp(s)}</div>
+      <span class="sub">${sub}</span>
+      <div class="bar"><i style="width:${pct}%;background:${COLOR[k]}"></i></div>
+    </button>`;
+}
+
+function kartuCad(){
+  return `
+    <button class="acc" onclick="buka('cad')">
+      <div class="row"><span class="dot" style="background:${COLOR.cad}"></span>Dana cadangan<span class="chev">›</span></div>
+      <div class="amt">${rp(saldoCad())}</div>
+      <span class="sub">Berisi sisa makan harian dan sisa gaji, tersimpan terus</span>
+    </button>`;
+}
+
+// ---------- Setup gaji per bulan ----------
+function setupHTML(){
+  const b = B();
+  return `
+    <section class="panel">
+      <h3>Atur gaji ${namaBulan(aktif)}</h3>
+      <label>Gaji bulanan
+        <input id="sg" type="number" inputmode="numeric" placeholder="0" value="${b.gaji||''}" oninput="hitungSetup()">
+      </label>
+      <label>Jatah makan per bulan
+        <input id="sm" type="number" inputmode="numeric" placeholder="0" value="${b.alok.makan||''}" oninput="hitungSetup()">
+      </label>
+      <label>Jatah transportasi per bulan
+        <input id="st" type="number" inputmode="numeric" placeholder="0" value="${b.alok.transport||''}" oninput="hitungSetup()">
+      </label>
+      <label>Jatah tabungan per bulan
+        <input id="stb" type="number" inputmode="numeric" placeholder="0" value="${b.alok.tabungan||''}" oninput="hitungSetup()">
+      </label>
+      <div class="sisa" id="sisa"></div>
+      <div class="setup-actions">
+        <button class="primary" id="btnMulai" onclick="mulai()">Simpan dan mulai</button>
+        ${b.started ? `<button class="secondary" onclick="mode='dash';render()">Batal</button>` : ''}
+      </div>
+    </section>`;
+}
+
+function hitungSetup(){
+  const g = +$('sg').value || 0;
+  const a = ['sm','st','stb'].reduce((s,id)=> s + (+$(id).value || 0), 0);
+  const sisa = g - a;
+  const el = $('sisa');
+  el.className = 'sisa' + (sisa<0 ? ' warn' : '');
+  el.textContent = sisa<0
+    ? `Alokasi melebihi gaji sebesar ${rp(-sisa)}`
+    : `Belum dialokasikan ${rp(sisa)}${sisa>0 ? ' (masuk dana cadangan)' : ''}`;
+  $('btnMulai').disabled = g<=0 || sisa<0;
+}
+
+function mulai(){
+  const b = B();
+  const g = +$('sg').value;
+  const m = +$('sm').value || 0, t = +$('st').value || 0, tb = +$('stb').value || 0;
+  const sisa = g - m - t - tb;
+  b.gaji = g;
+  b.alok = {makan:m, transport:t, tabungan:tb};
+  if(!b.started){
+    b.started = true;
+    if(sisa > 0) S.cad.unshift({id:uid(), jumlah:sisa, ket:'Gaji belum dialokasikan', tgl:tglDari(aktif+'-01'), kunci:aktif+'-01', tipe:'masuk'});
+  }
+  mode = 'dash';
+  render();
+}
+
+function aturUlang(){ mode = 'setup'; render(); }
+
+function gantiPeriode(){
+  const m = +$('selBulan').value, y = +$('selTahun').value;
+  aktif = `${y}-${pad(m)}`;
+  mode = 'dash';
+  render();
+}
+
+// ---------- Sheet ----------
+function buka(k){
+  sheetKey = k;
+  renderSheet();
+  $('sheet').classList.add('show');
+}
+
+function bukaMasuk(){
+  sheetKey = 'masuk';
+  renderMasuk();
+  $('sheet').classList.add('show');
+}
+
+function renderMasuk(){
+  if(aktif !== keyIni()){
+    $('sheetBody').innerHTML = `
+      <div class="sh-head"><h3>Pemasukan lain</h3><button class="dark" onclick="tutup()">Tutup</button></div>
+      <div class="catatan sub">Pemasukan tambahan hanya bisa dicatat di bulan berjalan.</div>`;
+    return;
+  }
+  $('sheetBody').innerHTML = `
+    <div class="sh-head">
+      <h3>Pemasukan lain</h3>
+      <button class="dark" onclick="tutup()">Tutup</button>
+    </div>
+    <p class="sub" style="margin-top:14px">Dana selain gaji yang masuk di tengah bulan. Pilih tujuannya.</p>
+    <div class="frm">
+      <input id="fJumlah" type="number" inputmode="numeric" placeholder="Jumlah (Rp)">
+      <input id="fKet" placeholder="Sumber, misal: bonus, THR, uang dari orang tua">
+      <select id="fTujuan">
+        <option value="makan">Makan (menambah jatah harian)</option>
+        <option value="transport">Transportasi</option>
+        <option value="tabungan">Tabungan</option>
+        <option value="cad">Dana cadangan</option>
+      </select>
+      <div class="err" id="err"></div>
+      <button class="primary" onclick="catat()">Tambah pemasukan</button>
+    </div>`;
+}
+
+function tutup(){
+  sheetKey = null;
+  $('sheet').classList.remove('show');
+  render();
+}
+
+function refresh(){
+  render();
+  if(sheetKey) renderSheet();
+}
+
+function renderSheet(){
+  if(sheetKey === 'backup'){ renderBackup(); return; }
+  if(sheetKey === 'masuk'){ renderMasuk(); return; }
+  const k = sheetKey, b = B();
+  const isCad = k==='cad', isMakan = k==='makan', sekarang = aktif===keyIni();
+  const title = isCad ? 'Dana cadangan' : LABEL[k];
+  const s = isCad ? saldoCad() : (isMakan && sekarang) ? saldoHarian() : saldoPool(k);
+  const label = isCad ? 'Total dana cadangan'
+              : (isMakan && sekarang) ? `Saldo hari ini · Hari ke-${hariIni()}`
+              : `Sisa ${namaBulan(aktif)}`;
+
+  const list = isCad ? S.cad.filter(t=>(t.kunci||'').startsWith(aktif)) : b.tx[k];
+  const masuk = list.filter(t=>t.tipe==='masuk').reduce((a,t)=>a+t.jumlah,0);
+  const keluar = list.filter(t=>t.tipe!=='masuk').reduce((a,t)=>a+t.jumlah,0);
+  const ringkas = `Masuk ${rp(masuk)} · Keluar ${rp(keluar)}`;
+  const bisaCatat = isCad || sekarang;
+
+  $('sheetBody').innerHTML = `
+    <div class="sh-head">
+      <h3>${title}</h3>
+      <button class="dark" onclick="tutup()">Tutup</button>
+    </div>
+    <p class="sub" style="margin-top:14px">${label}</p>
+    <div class="big ${s<0?'neg':''}">${rp(s)}</div>
+    ${isMakan && sekarang ? `<p class="sub" style="margin-top:8px">Jatah harian ${rp(b.alok.makan/30)} · sisa hari yang lewat otomatis masuk dana cadangan</p>` : ''}
+
+    ${bisaCatat ? `
+    <div class="frm">
+      <input id="fJumlah" type="number" inputmode="numeric" placeholder="Jumlah (Rp)">
+      <input id="fKet" placeholder="${isCad ? 'Alasan penarikan, misal: biaya berobat' : 'Keterangan, misal: sarapan nasi uduk'}">
+      <div class="err" id="err"></div>
+      <button class="primary" onclick="catat()">${isCad ? 'Tarik dana' : 'Kurangi saldo'}</button>
+    </div>` : `<div class="catatan sub">Catatan baru hanya bisa ditambah di bulan berjalan. Di sini Anda tetap bisa melihat dan membatalkan catatan.</div>`}
+
+    <h4 class="hd">Riwayat ${namaBulan(aktif)}</h4>
+    <p class="sub" style="margin-top:4px">${ringkas}</p>
+    ${list.length
+      ? `<ul class="hist">${list.map(t=>baris(t,k)).join('')}</ul>`
+      : `<p class="sub" style="margin-top:8px">Belum ada catatan.</p>`}
+  `;
+}
+
+function baris(t, k){
+  const plus = t.tipe==='masuk';
+  const meta = `${t.tgl}${t.hari ? ` · Hari ${t.hari}` : ''}`;
+  return `
+    <li>
+      <div><b>${t.ket}</b><small>${meta}</small></div>
+      <div class="kanan">
+        <span class="${plus?'masuk':'keluar'}">${plus?'+':'−'} ${rp(t.jumlah)}</span>
+        <button class="batal" onclick="batal('${k}','${t.id}')">Batal</button>
+      </div>
+    </li>`;
+}
+
+// ---------- Aksi ----------
+function catat(){
+  const j = +$('fJumlah').value;
+  const ket = $('fKet').value.trim();
+  const err = $('err');
+  if(!(j>0)){ err.textContent = 'Isi jumlah yang valid.'; return; }
+  if(!ket){ err.textContent = 'Isi keterangan agar riwayat jelas.'; return; }
+
+  if(sheetKey==='masuk'){
+    const tujuan = $('fTujuan').value;
+    const catatan = {id:uid(), jumlah:j, ket:`Pemasukan: ${ket}`, tgl:tgl(), kunci:tanggalIni(), tipe:'masuk'};
+    if(tujuan==='cad') S.cad.unshift(catatan);
+    else B().tx[tujuan].unshift({...catatan, hari:hariIni()});
+    tutup();
+    return;
+  }
+
+  if(sheetKey==='cad'){
+    if(j > saldoCad()){ err.textContent = 'Saldo dana cadangan tidak cukup.'; return; }
+    S.cad.unshift({id:uid(), jumlah:j, ket, tgl:tgl(), kunci:tanggalIni(), tipe:'keluar'});
+  } else {
+    B().tx[sheetKey].unshift({id:uid(), jumlah:j, ket, tgl:tgl(), hari:hariIni(), kunci:tanggalIni()});
+  }
+  refresh();
+}
+
+function batal(k, id){
+  if(!confirm('Batalkan catatan ini?')) return;
+  if(k==='cad'){
+    const t = S.cad.find(x=>x.id===id);
+    if(!t) return;
+    // Jika berasal dari sisa makan harian, catatan pemindahan di makan ikut dibatalkan
+    if(t.ref) for(const b of Object.values(S.bulan)) b.tx.makan = b.tx.makan.filter(x=>x.id!==t.ref);
+    S.cad = S.cad.filter(x=>x.id!==id);
+  } else {
+    const b = B();
+    const t = b.tx[k].find(x=>x.id===id);
+    if(!t) return;
+    b.tx[k] = b.tx[k].filter(x=>x.id!==id);
+    // Pemindahan ke cadangan ikut dibatalkan
+    if(t.tipe==='pindah') S.cad = S.cad.filter(x=>x.ref!==id);
+  }
+  refresh();
+}
+
+// ---------- Cadangan (salin & pulihkan) ----------
+function bukaCadangan(){
+  sheetKey = 'backup';
+  renderBackup();
+  $('sheet').classList.add('show');
+}
+
+function renderBackup(){
+  $('sheetBody').innerHTML = `
+    <div class="sh-head">
+      <h3>Cadangan data</h3>
+      <button class="dark" onclick="tutup()">Tutup</button>
+    </div>
+    <p class="sub" style="margin-top:12px">Tekan "Salin data", lalu kirim teksnya ke diri sendiri lewat WhatsApp atau simpan di Catatan. Kalau data hilang, tempel teks itu di kotak bawah lalu tekan "Pulihkan".</p>
+    <textarea id="bkOut" readonly rows="4">${JSON.stringify(S)}</textarea>
+    <div class="frm" style="margin-top:8px">
+      <button class="primary" onclick="salinData()">Salin data</button>
+    </div>
+    <h4 class="hd">Pulihkan dari cadangan</h4>
+    <textarea id="bkIn" rows="4" placeholder="Tempel teks cadangan di sini"></textarea>
+    <div class="err" id="err"></div>
+    <div class="frm" style="margin-top:4px">
+      <button class="secondary" onclick="pulihkan()">Pulihkan (menggantikan data sekarang)</button>
+    </div>`;
+}
+
+function salinData(){
+  const t = $('bkOut');
+  t.removeAttribute('readonly');
+  t.select();
+  t.setSelectionRange(0, 999999);
+  try{ document.execCommand('copy'); }catch(e){}
+  t.setAttribute('readonly', '');
+  alert('Data sudah disalin. Simpan teksnya di WhatsApp atau Catatan.');
+}
+
+function pulihkan(){
+  const txt = $('bkIn').value.trim();
+  const err = $('err');
+  let d;
+  try{ d = JSON.parse(txt); }catch(e){ err.textContent = 'Teks cadangan tidak valid.'; return; }
+  if(!d || typeof d.bulan !== 'object' || !Array.isArray(d.cad)){ err.textContent = 'Teks cadangan tidak valid.'; return; }
+  if(!confirm('Data sekarang akan diganti dengan data cadangan. Lanjutkan?')) return;
+  S = d;
+  sheetKey = null;
+  $('sheet').classList.remove('show');
+  aktif = keyIni();
+  render();
+}
+
+// ---------- Mulai & pergantian bulan/hari otomatis ----------
+loadData().then(()=>{
+  prosesSemua();
+  render();
+});
+
+setInterval(()=>{
+  const now = keyIni();
+  if(now !== lastKey){
+    if(aktif === lastKey) aktif = now;   // ikut pindah ke bulan baru jika sedang melihat bulan lama
+    lastKey = now;
+  }
+  prosesSemua();
+  if(!sheetKey && mode==='dash' && B().started) render();
+}, 60000);
+</script>
+</body>
+</html>
